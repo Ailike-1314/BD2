@@ -8,7 +8,7 @@
 1. **游戏启动与初始化**：自动启动BrownDust II游戏
 2. **TOUCH TO START点击**：检测并点击游戏加载完成后的TOUCH TO START按钮
 3. **游戏进入验证**：通过检测右上角小房子图标验证是否成功进入游戏主界面
-4. **重试机制**：提供3次重试机会，每次失败等待30秒后重试
+4. **重试机制**：提供10次重试机会，每次检测间隔10秒
 
 ## 环境要求
 
@@ -18,7 +18,6 @@
 - 已安装BrownDust II游戏 (默认路径: `E:\Neowiz\Browndust2\Browndust2_10000001\BrownDust II.exe`)
 
 ### Python环境 (bd2auto)
-使用以下命令激活环境：
 ```bash
 conda activate bd2auto
 ```
@@ -30,18 +29,7 @@ conda activate bd2auto
 - pillow (图像处理)
 - mss (高效截图)
 - numpy (数值计算)
-
-## 文件结构
-
-```
-D:\BD2\
-├── bd2_automation.py     # 主自动化脚本
-├── capture_screenshots.py # 截图辅助工具
-├── README.md             # 说明文档
-└── images\               # 模板图片目录
-    ├── touch_to_start.png # TOUCH TO START按钮模板
-    └── house_icon.png     # 小房子图标模板
-```
+- easyocr (OCR文字识别)
 
 ## 快速开始
 
@@ -49,7 +37,6 @@ D:\BD2\
 
 1. **运行截图辅助工具**：
    ```bash
-   conda activate bd2auto
    python capture_screenshots.py
    ```
 
@@ -63,18 +50,9 @@ D:\BD2\
    - 确保游戏已进入主界面，右上角有小房子图标
    - 按照提示捕获截图
 
-### 步骤2：配置游戏路径
-
-如果需要修改游戏执行文件路径，编辑 `bd2_automation.py` 中的配置：
-```python
-class Config:
-    GAME_EXE_PATH = r"E:\Neowiz\Browndust2\Browndust2_10000001\BrownDust II.exe"
-```
-
-### 步骤3：运行自动化脚本
+### 步骤2：运行自动化脚本
 
 ```bash
-conda activate bd2auto
 python bd2_automation.py
 ```
 
@@ -85,38 +63,15 @@ python bd2_automation.py
 3. **等待TOUCH TO START**：
    - 在游戏窗口右下角四分之一区域搜索模板图片
    - 找到后自动点击
-   - 最多等待60秒
+   - 最多等待60秒，10次重试
 4. **验证进入游戏**：
    - 点击TOUCH TO START后等待5秒
    - 在游戏窗口右上角四分之一区域搜索小房子图标
    - 找到则任务成功
 5. **重试机制**：
-   - 如果TOUCH TO START点击失败，等待30秒后重试
-   - 最多重试3次
+   - 如果TOUCH TO START点击失败，等待10秒后重试
+   - 最多重试10次
    - 所有重试失败后任务结束
-
-## 关键技术点
-
-### 1. 窗口句柄操作
-- 使用`win32gui`查找游戏窗口
-- 通过窗口句柄操作窗口（激活、置顶）
-- 即使窗口被遮挡也能正常操作
-
-### 2. 图像识别
-- 使用OpenCV的模板匹配功能
-- 支持透明度通道（PNG格式）
-- 可配置匹配阈值（默认0.8）
-- 区域限定搜索提高效率和准确性
-
-### 3. 高效截图
-- 使用`mss`库进行快速屏幕捕获
-- 支持指定窗口区域截图
-- 避免全屏截图带来的性能开销
-
-### 4. 日志系统
-- 详细的日志输出
-- 自动保存到`automation.log`文件
-- 支持调试信息保存
 
 ## 配置参数
 
@@ -125,15 +80,75 @@ python bd2_automation.py
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
 | `GAME_EXE_PATH` | `E:\Neowiz\...` | 游戏执行文件路径 |
+| `IMAGES_DIR` | `images/` | 模板图片目录 |
 | `LAUNCH_TIMEOUT` | 180秒 | 游戏启动超时时间 |
 | `TOUCH_START_TIMEOUT` | 60秒 | 等待TOUCH TO START出现的超时 |
 | `HOUSE_ICON_TIMEOUT` | 30秒 | 等待小房子图标出现的超时 |
-| `MAX_RETRY_COUNT` | 3次 | 最大重试次数 |
-| `MATCH_THRESHOLD` | 0.8 | 图像匹配阈值(0-1) |
+| `MAX_RETRY_COUNT` | 10次 | 最大重试次数 |
+| `RETRY_INTERVAL` | 10秒 | 重试间隔时间 |
+| `MATCH_THRESHOLD` | 0.7 | 图像匹配阈值(0-1) |
+| `GAME_LAUNCH_WAIT` | 5秒 | 启动游戏后等待时间 |
+| `USE_OCR` | True | 是否使用OCR识别文字 |
+| `OCR_CONFIDENCE` | 0.6 | OCR置信度阈值 |
+| `DRAW_REGION_MARKERS` | True | 是否绘制检测区域标记 |
 | `DEBUG_MODE` | True | 调试模式 |
-| `SAVE_SCREENSHOTS` | True | 是否保存截图 |
+
+## 文件结构
+
+```
+D:\BD2\
+├── bd2_automation.py     # 主自动化脚本
+├── capture_screenshots.py # 截图辅助工具
+├── test_automation.py    # 环境测试
+├── test_fixed_region.py   # 区域计算测试
+├── test_updates.py        # 更新测试
+├── quick_start.bat        # 快速启动批处理
+├── README.md             # 说明文档
+└── images\               # 模板图片目录
+    ├── touch_to_start.png # TOUCH TO START按钮模板
+    └── house_ico.png     # 小房子图标模板
+```
+
+## 关键技术点
+
+### 1. 窗口句柄操作
+- 使用`win32gui`查找游戏窗口
+- 通过窗口句柄操作窗口（激活、置顶）
+- 即使窗口被遮挡也能正常操作
+
+### 2. 区域计算
+- 根据窗口句柄获取窗口尺寸
+- 按中心点将窗口均分为四份
+- 右下角四分之一区域：TOUCH TO START检测
+- 右上角四分之一区域：小房子图标检测
+
+### 3. 图像识别
+- 使用OpenCV的模板匹配功能
+- 支持透明度通道（PNG格式）
+- 可配置匹配阈值（默认0.7）
+- 区域限定搜索提高效率和准确性
+
+### 4. OCR识别
+- 集成EasyOCR识别文字
+- 作为图像识别的备选方案
+- 支持识别"TOUCH TO START"文字
+
+### 5. 区域可视化
+- 自动绘制绿色细线框标记检测区域
+- 显示区域名称和尺寸标签
+- 保存带标记的截图供调试
 
 ## 调试和问题排查
+
+### 查看日志
+```bash
+type automation.log
+```
+
+### 查看区域标记截图
+```bash
+dir *.png /o:-d
+```
 
 ### 常见问题
 
@@ -153,25 +168,6 @@ python bd2_automation.py
    - 检查窗口是否被其他程序遮挡
    - 查看坐标计算是否正确
 
-### 调试功能
-
-启用调试模式可以：
-- 保存每次操作的截图
-- 记录详细的日志信息
-- 输出匹配度和坐标信息
-
-## 安全注意事项
-
-1. **防封号建议**：
-   - 避免过于频繁的操作
-   - 添加随机延迟和变化
-   - 不要长时间连续运行
-
-2. **系统安全**：
-   - 脚本仅操作游戏窗口
-   - 不会修改游戏文件
-   - 使用安全的自动化库
-
 ## 后续开发计划
 
 计划中的功能模块：
@@ -180,18 +176,10 @@ python bd2_automation.py
 3. **角色管理**：自动升级、装备管理
 4. **UI界面**：提供可视化控制面板
 
-## 技术支持
-
-如遇问题：
-1. 检查`automation.log`文件中的错误信息
-2. 确保所有依赖包已正确安装
-3. 验证模板图片质量和位置
-4. 确认游戏路径正确
-
 ## 免责声明
 
-本脚本仅供学习和研究用途。使用自动化脚本可能违反游戏服务条款，使用者需自行承担风险。开发者和作者不对因使用本脚本导致的任何后果负责。
+本脚本仅供学习和研究用途。使用自动化脚本可能违反游戏服务条款，使用者需自行承担风险。
 
 ---
 
-*最后更新：2026年3月29日*
+*最后更新：2026年4月8日*

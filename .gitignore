@@ -1,0 +1,31 @@
+# 忽略临时文件夹
+tmp/
+
+# 忽略Python缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# 忽略虚拟环境
+venv/
+env/
+.env
+
+# 忽略日志文件
+*.log
+
+# 忽略调试截图
+debug_*.png
+
+# 忽略系统文件
+.DS_Store
+Thumbs.db
+
+# 忽略区域标记截图
+region_*.png
+region_*.txt
+
+# 忽略自动化日志
+automation.log
